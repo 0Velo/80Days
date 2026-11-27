@@ -1,5 +1,5 @@
 /* 80일 챌린지 장부 — offline shell */
-var CACHE = 'd80-v4';
+var CACHE = 'd80-v5';
 var SCOPE = new URL('./', self.location.href).href;
 var CORE = ['index.html', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']
   .map(function (p) { return SCOPE + p; });
