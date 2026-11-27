@@ -612,6 +612,7 @@ function renderLedger(){
 
 /* ---------- render: todo ---------- */
 function renderTodo(){
+  editing=false;
   var date=kstToday(), list=todosFor(date), st=todoStats(date);
   setText('todoPill',st.done+'/'+st.total);
   $('tBar').style.width=(st.total?(st.done/st.total*100):0).toFixed(1)+'%';
@@ -782,6 +783,7 @@ $('btnToday').addEventListener('click',function(){openSheet(clampDay(todayDay())
 
 function todoEvent(e){
   var wrap=e.currentTarget;
+  if(e.target.closest&&e.target.closest('.t-edit')) return;
   var row=e.target.closest?e.target.closest('.t'):null;
   if(!row) return;
   var id=row.getAttribute('data-id');
