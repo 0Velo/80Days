@@ -112,7 +112,7 @@ input{font:inherit;color:inherit}
 .add input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:14.5px;padding:9px 0}
 .add input::placeholder{color:#414956}
 .add button{width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.2);color:var(--mint);font-size:19px;line-height:1;display:grid;place-items:center}
-.hint{font-size:11.5px;color:#3F4854;line-height:1.6;margin:14px 4px 0;text-align:center}
+.hint{font-size:11.5px;color:#4E5866;line-height:1.6;margin:14px 4px 0;text-align:center}
 
 /* settings rows */
 .rows{padding:2px 16px}
@@ -127,13 +127,14 @@ input{font:inherit;color:inherit}
 .txt-in{flex:0 1 58%;min-width:0;background:none;border:0;outline:0;text-align:right;font-size:14.5px;color:var(--sub);padding:0}
 .txt-in::placeholder{color:#39414D}
 input.date{background:none;border:0;outline:0;color:var(--sub);font-size:13px;text-align:right;padding:0;font-variant-numeric:tabular-nums}
+input.date::-webkit-calendar-picker-indicator{opacity:.3;filter:invert(1);margin-left:6px}
 .sw{position:relative;width:40px;height:24px;flex:0 0 40px;border-radius:12px;background:#252B33;transition:background .18s}
 .sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:10px;background:#5A6372;transition:transform .18s,background .18s}
 .sw[aria-checked="true"]{background:rgba(52,211,153,.22)}
 .sw[aria-checked="true"] i{transform:translateX(16px);background:var(--mint)}
 
 /* tabbar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;z-index:30;background:rgba(11,13,16,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:7px 8px calc(env(safe-area-inset-bottom) + 5px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;z-index:30;max-width:520px;margin:0 auto;background:rgba(11,13,16,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:7px 8px calc(env(safe-area-inset-bottom) + 8px)}
 .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 2px;color:#4C5563;font-size:10px;font-weight:600;letter-spacing:0;transition:color .15s}
 .tb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tb.on{color:var(--mint)}
@@ -151,7 +152,8 @@ input.date{background:none;border:0;outline:0;color:var(--sub);font-size:13px;te
 .sh-date{font-size:13.5px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap}
 .sh-date span{color:var(--dim);font-weight:500;font-size:11.5px;margin-left:5px}
 .sh-done{font-size:13.5px;font-weight:700;color:var(--mint);padding:7px 6px}
-.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 8px;flex:1 1 auto;overscroll-behavior:contain}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 8px;flex:1 1 auto;overscroll-behavior:contain;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{width:0;height:0}
 .sh-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.03em;padding:17px 2px 4px}
 .sh-title span{font-size:12px;color:var(--sub);letter-spacing:0}
 .sheet-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:#14171C}
@@ -246,7 +248,7 @@ addEventListener('unhandledrejection',function(e){window.__errs.push('promise:'+
         <button type="submit" aria-label="추가">+</button>
       </form>
     </div>
-    <p class="hint">항목을 누르면 완료 · 글자를 누르면 수정<br>완료한 개수는 오늘 기록으로 남습니다.</p>
+    <p class="hint">항목을 누르면 완료 · 글자를 누르면 수정<br>완료 개수는 오늘 장부에 함께 표시됩니다.</p>
   </section>
 
   <!-- SETTINGS -->
@@ -594,9 +596,14 @@ function renderLedger(){
     var rec=!!(r&&isRecorded(r));
     var net=rec?incOf(r)-num(r.spent):0;
     var isToday=dayDate(k)===kstToday();
+    var meta=rec?metaOf(r):'기록 없음';
+    if(isToday){
+      var ts=todoStats(kstToday());
+      meta=(rec?meta+' · ':'')+'할 일 '+ts.done+'/'+ts.total;
+    }
     html+='<button class="drow" data-day="'+k+'"><div class="dl">'+
       '<div class="dt">Day '+k+'<span class="dd">'+mmdd(dayDate(k))+(isToday?' · 오늘':'')+'</span></div>'+
-      '<div class="dm">'+(rec?metaOf(r):'기록 없음')+'</div></div>'+
+      '<div class="dm">'+meta+'</div></div>'+
       '<div class="dv '+(rec?(net>0?'mint':(net<0?'red':'dimc')):'dimc')+'">'+(rec?sgn(net):'—')+'</div></button>';
   });
   html+='</div>';
