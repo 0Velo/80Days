@@ -21,6 +21,7 @@ const copy = [
   'KeyboardEvent',
   'FocusEvent',
   'FileReader',
+  'File',
   'Blob',
   'URL',
   'getComputedStyle',
@@ -38,6 +39,9 @@ Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
 });
 g.IS_REACT_ACT_ENVIRONMENT = true;
+// jsdom 은 confirm 을 구현하지 않으므로 테스트에서는 항상 승인
+g.confirm = () => true;
+g.alert = () => undefined;
 
 const errors: string[] = [];
 dom.window.addEventListener('error', (e) => errors.push('window.error: ' + String(e.message)));

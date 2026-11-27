@@ -241,6 +241,58 @@ async function main() {
 
   await unmount(m);
 
+  console.log('\n[ I ] 백업 — 클립보드 복사 JSON · 파일에서 복원');
+  await unmount(m);
+  localStorage.clear();
+  m = await mount();
+  click(q('.tb[data-tab="set"]'));
+  let copied = '';
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: (t: string) => { copied = t; return Promise.resolve(); } },
+    configurable: true,
+  });
+  click(all('.rows .r.tap')[1]); // 클립보드로 복사
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 30));
+  });
+  const copiedObj = copied ? JSON.parse(copied) : null;
+  check('백업 JSON 스키마 (app/v/cfg/days/todos)',
+    copiedObj?.app === '80days' && copiedObj?.v === 2 && !!copiedObj?.cfg && !!copiedObj?.days && !!copiedObj?.todos,
+    copiedObj && Object.keys(copiedObj));
+  check('백업 JSON에 Day 1 기본값 포함', copiedObj?.days?.['1']?.baemin === 4000, copiedObj?.days?.['1']?.baemin);
+  check('복사 토스트 표시', txt(q('.toast.on')) === '백업 JSON을 복사했어요', txt(q('.toast.on')));
+
+  const backupPayload = {
+    app: '80days',
+    v: 2,
+    cfg: { goal: 1000000, days: 50, start: '2026-12-01', enlist: '2027-02-15', bank: 20000, savings: 10000, auto: true, presets: ['P1'] },
+    days: {
+      '1': { baemin: 1000, coupang: 2000, hitting: 0, etc: 0, spent: 500, memo: '복원', save: 0, deliveries: 1, hours: '10:00~11:00', cHitting: false, cDelivery: true, cHalfSave: false },
+      '2': { baemin: 3000, coupang: 0, hitting: 0, etc: 0, spent: 0, memo: '', save: 1000, deliveries: 0, hours: '', cHitting: false, cDelivery: false, cHalfSave: true },
+    },
+    todos: { '2026-12-01': [{ id: 'z1', t: '복원 할일', done: false }] },
+  };
+  const fileInput = q('input[type="file"]') as HTMLInputElement;
+  const f = new (window as unknown as { File: typeof File }).File([JSON.stringify(backupPayload)], 'b.json', {
+    type: 'application/json',
+  });
+  Object.defineProperty(fileInput, 'files', { value: [f], configurable: true });
+  (window as unknown as { confirm: () => boolean }).confirm = () => true;
+  await act(async () => {
+    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 80));
+  });
+  const s5 = store();
+  check('복원 후 설정 교체 (goal 1,000,000 / days 50)', s5?.cfg?.goal === 1000000 && s5?.cfg?.days === 50, s5?.cfg);
+  check('복원 후 기록 2일', Object.keys(s5?.days || {}).length === 2, Object.keys(s5?.days || {}));
+  check('복원 후 todos 교체', s5?.todos?.['2026-12-01']?.[0]?.t === '복원 할일', s5?.todos);
+  check('복원 토스트', txt(q('.toast.on')) === '백업에서 2일을 복원했어요', txt(q('.toast.on')));
+  click(q('.tb[data-tab="home"]'));
+  check('복원 후 홈 시작 전 표시 (시작까지 3일)', txt(q('.g-bot span')) === '시작까지 3일', txt(q('.g-bot span')));
+  check('복원 후 총 자산 35,500원', txt(q('.hero-amt')) === '35,500원', txt(q('.hero-amt')));
+
+  await unmount(m);
+
   const errs = ((globalThis as unknown as Record<string, unknown>).__errors as string[]) || [];
   console.log('\n[ H ] 오류 로그: ' + (errs.length ? JSON.stringify(errs) : '0건'));
   if (errs.length) fails += errs.length;
