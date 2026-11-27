@@ -1,5 +1,5 @@
-/* 80일 챌린지 장부 — offline shell */
-var CACHE = 'd80-v6';
+/* 80일 챌린지 장부 — offline shell (v7 · Vite 빌드) */
+var CACHE = 'd80-v7';
 var SCOPE = new URL('./', self.location.href).href;
 var CORE = ['index.html', 'manifest.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']
   .map(function (p) { return SCOPE + p; });
@@ -46,7 +46,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* 같은 출처 정적 파일: 네트워크 우선 + 캐시 폴백 */
+  /* 같은 출처 정적 파일(해시된 JS/CSS 포함): 네트워크 우선 + 캐시 폴백 */
   if (new URL(req.url).origin === self.location.origin) {
     e.respondWith((async function () {
       try {
