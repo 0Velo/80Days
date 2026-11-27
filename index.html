@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);height:100%;overflow:hidden}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);height:100vh;height:100lvh;overflow:hidden}
 body{
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-size:15px;line-height:1.4;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;
@@ -31,7 +31,7 @@ body{
 body.sheet-open{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
 input{font:inherit;color:inherit}
-.shell{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.shell{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 .app{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:calc(env(safe-area-inset-top) + 14px) 18px 24px;scrollbar-width:none}
 .app::-webkit-scrollbar{width:0;height:0}
 
